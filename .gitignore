@@ -1,0 +1,13 @@
+# Binaires et objets
+*.o
+tamagucci
+tamagucci.exe
+
+# Sauvegardes locales (créées par le jeu)
+save/*.sav
+save/*.tmp
+
+# Systèmes
+.DS_Store
+__MACOSX/
+Thumbs.db
