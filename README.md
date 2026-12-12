@@ -382,5 +382,5 @@ Lancez toujours `tamagucci.exe` depuis le dossier du projet : il lit `web/` et `
 
 - **Projet** : *Tamagucci — Moteur de Tamagotchi / Compagnon Virtuel en C*
 - **Compagnon** : **SQL** (Dragonnet évolutif du Sanctuaire)
-- **Groupe de travail** : *À compléter avec les noms des membres de l'équipe*
+- **Groupe de travail** : ROBERT Erwan , MAILLOT Maenice, ALI Yanisse, VIRAPIN Dhiessene
 - **Technologies** : C11 standard, sockets POSIX, HTML5, CSS3, Server-Sent Events (SSE)
