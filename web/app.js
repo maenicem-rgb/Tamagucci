@@ -47,7 +47,7 @@
   });
 
   function applyState(s) {
-    if (!s.named && !dialog.open) { dialog.showModal(); nameInput.focus(); }
+    if (!s.named && !dialog.open) { nameInput.placeholder = s.name; dialog.showModal(); nameInput.focus(); }
     if (s.named && dialog.open) dialog.close();
     $("hud-name").textContent = s.name;
     document.title = "Tamagucci — Sanctuaire 3D de " + s.name;

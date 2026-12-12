@@ -366,7 +366,7 @@ Lancez toujours `tamagucci.exe` depuis le dossier du projet : il lit `web/` et `
 | `./tamagucci` | Lance le serveur sur le port par défaut (`8080`) avec une nouvelle partie : l'œuf n'a pas encore éclos |
 | `./tamagucci --continue` | Reprend la partie sauvegardée dans `save/tamagucci.sav` (nouvelle partie si le fichier n'existe pas) |
 | `./tamagucci --port 8089` | Choisit un port HTTP personnalisé (`1024..65535`) |
-| `./tamagucci --name Ignis` | Nom proposé par défaut ; la fenêtre de nom s'affiche quand même au premier écran |
+| `./tamagucci --name Ignis` | Nom affiché en exemple dans la fenêtre de nom (défaut : `SQL`) |
 | `./tamagucci --reset` | Ancienne option, toujours acceptée : même effet que le lancement par défaut |
 | `./tamagucci --help` | Affiche l'aide rapide des options en console |
 | `Ctrl + C` | Intercepte `SIGINT`/`SIGTERM`, sauvegarde proprement `save/tamagucci.sav` et ferme le serveur |
