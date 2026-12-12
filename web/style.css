@@ -148,7 +148,7 @@ button:focus-visible {
   white-space: pre;
   user-select: none;
   color: #dbe8e0;
-  text-shadow: 0 0 4px rgba(180, 220, 210, 0.14);
+  contain: content;   /* chaque image ne redessine que l'écran ASCII, pas toute la page */
 }
 
 .ascii-screen b {

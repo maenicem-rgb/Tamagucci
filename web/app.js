@@ -102,7 +102,12 @@
   }
 
   const stream = new EventSource("/api/stream");
-  stream.addEventListener("f", (e) => { screen.innerHTML = e.data; });
+  // Une seule image par rafraîchissement d'écran : si le navigateur prend du retard, il saute des images au lieu de les empiler.
+  let pending = null;
+  stream.addEventListener("f", (e) => {
+    if (pending === null) requestAnimationFrame(() => { screen.innerHTML = pending; pending = null; });
+    pending = e.data;
+  });
   stream.addEventListener("s", (e) => { applyState(JSON.parse(e.data)); });
 
   document.addEventListener("click", (e) => {

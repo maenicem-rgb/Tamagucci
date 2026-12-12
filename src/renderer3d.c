@@ -2291,7 +2291,7 @@ static void serialize_framebuffer(R3DBuffer *out, bool sse_prefix) {
             int b4 = (c.b + 8) / 17; if (b4 > 15) b4 = 15;
 
             int diff = open ? (abs(r4 - cur_r) + abs(g4 - cur_g) + abs(b4 - cur_b)) : 99;
-            if (!open || diff > 1) {
+            if (!open || diff > 3) {
                 if (open) buf_put_n(out, "</b>", 4);
                 char tag[] = "<b style=color:#000>";
                 tag[16] = HEX[r4];
