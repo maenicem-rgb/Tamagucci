@@ -41,6 +41,7 @@ bool tamagucci_save_write(DragonState *d, const char *path) {
 
     fprintf(f, "[TAMAGUCCI_STATE_V1]\n");
     fprintf(f, "name=%s\n", d->name);
+    fprintf(f, "named=%d\n", d->named ? 1 : 0);
     fprintf(f, "stage=%d\n", (int)d->stage);
     fprintf(f, "variant=%d\n", (int)d->variant);
     fprintf(f, "alive=%d\n", d->alive ? 1 : 0);
@@ -95,6 +96,7 @@ bool tamagucci_save_load(DragonState *d, const char *path) {
 
     tamagucci_init_default(d, "SQL");
     d->history_count = 0;
+    d->named = true;   /* anciennes sauvegardes sans la clé "named" : déjà en jeu */
 
     char line[512];
     bool in_history = false;
@@ -123,6 +125,8 @@ bool tamagucci_save_load(DragonState *d, const char *path) {
 
             if (strcmp(key, "name") == 0 && val[0]) {
                 snprintf(d->name, sizeof(d->name), "%s", val);
+            } else if (strcmp(key, "named") == 0) {
+                d->named = atoi(val) != 0;
             } else if (strcmp(key, "stage") == 0) {
                 int s = atoi(val);
                 if (s >= STAGE_EGG && s <= STAGE_ADULT) d->stage = (LifeStage)s;

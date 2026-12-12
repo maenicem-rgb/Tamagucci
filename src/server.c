@@ -11,6 +11,7 @@
 #include <math.h>
 #include <signal.h>
 #include <stdarg.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -138,8 +139,9 @@ static size_t build_state_json(const DragonState *d, char *buf, size_t cap) {
 
     append_fmt(buf, cap, &pos, "{\"name\":\"");
     append_json_escaped(buf, cap, &pos, d->name);
+    append_fmt(buf, cap, &pos, "\",\"named\":%d", d->named ? 1 : 0);
     append_fmt(buf, cap, &pos,
-        "\",\"stage\":\"%s\",\"stage_name\":\"%s\","
+        ",\"stage\":\"%s\",\"stage_name\":\"%s\","
         "\"variant\":\"%s\",\"variant_name\":\"%s\","
         "\"mood\":\"%s\",\"mood_name\":\"%s\","
         "\"phase\":\"%s\",\"phase_name\":\"%s\","
@@ -254,8 +256,32 @@ static void broadcast_state_sse(SseClient *clients, const DragonState *state) {
     }
 }
 
-static void dispatch_action(DragonState *d, const char *action, const char *save_path) {
+/* Décode une valeur de formulaire (%XX et '+'), sur place. */
+static void url_decode(char *s) {
+    char *o = s;
+    for (; *s; ++s) {
+        if (*s == '+') {
+            *o++ = ' ';
+        } else if (*s == '%' && isxdigit((unsigned char)s[1]) && isxdigit((unsigned char)s[2])) {
+            char hex[3] = { s[1], s[2], 0 };
+            *o++ = (char)strtol(hex, NULL, 16);
+            s += 2;
+        } else {
+            *o++ = *s;
+        }
+    }
+    *o = '\0';
+}
+
+static void dispatch_action(DragonState *d, char *action, const char *save_path) {
     if (!action || !action[0]) return;
+
+    if (strncmp(action, "name:", 5) == 0) {
+        url_decode(action + 5);
+        if (tamagucci_set_name(d, action + 5)) tamagucci_save_write(d, save_path);
+        return;
+    }
+    if (!d->named) return;   /* tant que l'œuf n'a pas de nom, les autres actions sont ignorées */
 
     if (strcmp(action, "feed") == 0) {
         tamagucci_action_feed(d);
@@ -409,7 +435,7 @@ static bool handle_client(int client_fd, Renderer3D *renderer, DragonState *stat
     } else if (strcmp(method, "POST") == 0 && strcmp(path, "/api/action") == 0) {
         const char *act = body;
         if (strncmp(act, "action=", 7) == 0) act += 7;
-        char clean[64];
+        char clean[160];   /* un nom de 31 octets encodé en %XX tient dedans */
         size_t i = 0;
         while (act[i] && act[i] != '&' && act[i] != '\r' && act[i] != '\n' && i < sizeof(clean) - 1) {
             clean[i] = act[i];

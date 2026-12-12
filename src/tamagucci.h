@@ -86,6 +86,7 @@ typedef struct {
 
 typedef struct {
     char name[TAMAGUCCI_MAX_NAME];
+    bool named;          /* false tant que le joueur n'a pas choisi de nom : le jeu reste en pause */
 
     /* Life cycle */
     LifeStage stage;
@@ -151,6 +152,7 @@ typedef struct {
 
 void tamagucci_init_default(DragonState *d, const char *name);
 void tamagucci_tick(DragonState *d, double dt_seconds);
+bool tamagucci_set_name(DragonState *d, const char *name);
 
 DayPhase tamagucci_get_phase(const DragonState *d);
 MoodKind tamagucci_get_mood(const DragonState *d);

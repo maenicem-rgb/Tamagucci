@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <ctype.h>
 #include <string.h>
 
 #ifndef M_PI
@@ -38,8 +39,23 @@ static double rand_unit(DragonState *d) {
     return (double)(next_rng(d) & 0xFFFFFFu) / (double)0x1000000u;
 }
 
+/* Copie src dans dst en remplaçant le mot entier `from` par `to` (les textes du jeu disent "SQL"). */
+static void replace_word(char *dst, size_t cap, const char *src, const char *from, const char *to) {
+    size_t flen = strlen(from), tlen = strlen(to), o = 0;
+    for (const char *p = src; *p && o + 1 < cap;) {
+        bool before_ok = (p == src) || !isalnum((unsigned char)p[-1]);
+        if (flen && before_ok && strncmp(p, from, flen) == 0 && !isalnum((unsigned char)p[flen])) {
+            for (size_t i = 0; i < tlen && o + 1 < cap; ++i) dst[o++] = to[i];
+            p += flen;
+        } else {
+            dst[o++] = *p++;
+        }
+    }
+    dst[o] = '\0';
+}
+
 static void set_thought(DragonState *d, const char *text, const char *emote) {
-    snprintf(d->thought, sizeof(d->thought), "%s", text);
+    replace_word(d->thought, sizeof(d->thought), text, "SQL", d->name);
     snprintf(d->emote, sizeof(d->emote), "%s", emote ? emote : "");
 }
 
@@ -55,7 +71,7 @@ void tamagucci_add_history(DragonState *d, const char *action, const char *detai
 
     strftime(d->history[0].timestamp, sizeof(d->history[0].timestamp), "%d/%m %H:%M:%S", &tm_buf);
     snprintf(d->history[0].action, sizeof(d->history[0].action), "%s", action);
-    snprintf(d->history[0].detail, sizeof(d->history[0].detail), "%s", detail);
+    replace_word(d->history[0].detail, sizeof(d->history[0].detail), detail, "SQL", d->name);
 
     if (d->history_count < TAMAGUCCI_MAX_HISTORY) {
         d->history_count++;
@@ -420,8 +436,46 @@ static void step_world_simulation(DragonState *d, double dh) {
     check_evolution(d);
 }
 
+bool tamagucci_set_name(DragonState *d, const char *name) {
+    char clean[TAMAGUCCI_MAX_NAME];
+    size_t o = 0;
+    while (*name == ' ') name++;
+    for (const unsigned char *p = (const unsigned char *)name; *p && o + 1 < sizeof(clean); ++p) {
+        if (*p >= 0x20 && *p != 0x7f) clean[o++] = (char)*p;
+    }
+    size_t i = o;   /* ne pas couper un caractère UTF-8 en deux */
+    while (i > 0 && ((unsigned char)clean[i - 1] & 0xC0) == 0x80) i--;
+    if (i > 0) {
+        unsigned char lead = (unsigned char)clean[i - 1];
+        size_t need = lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : lead >= 0xC0 ? 2 : 1;
+        if (o - (i - 1) < need) o = i - 1;
+    }
+    while (o > 0 && clean[o - 1] == ' ') o--;
+    clean[o] = '\0';
+    if (o == 0) return false;
+
+    char old[TAMAGUCCI_MAX_NAME], tmp[TAMAGUCCI_MAX_MSG];
+    snprintf(old, sizeof(old), "%s", d->name);
+    snprintf(d->name, sizeof(d->name), "%s", clean);
+    for (int i = 0; i < d->history_count; ++i) {   /* les lignes déjà écrites prennent le nouveau nom */
+        replace_word(tmp, sizeof(tmp), d->history[i].detail, old, d->name);
+        snprintf(d->history[i].detail, sizeof(d->history[i].detail), "%s", tmp);
+    }
+    replace_word(tmp, sizeof(tmp), d->thought, old, d->name);
+    snprintf(d->thought, sizeof(d->thought), "%s", tmp);
+
+    if (!d->named) {
+        d->named = true;
+        snprintf(tmp, sizeof(tmp), "Ton œuf s'appelle %s.", d->name);
+        tamagucci_add_history(d, "NOM", tmp);
+    }
+    d->dirty = true;
+    return true;
+}
+
 void tamagucci_tick(DragonState *d, double dt_seconds) {
     if (dt_seconds <= 0.0) return;
+    if (!d->named) return;   /* l'œuf attend son nom : rien ne bouge, il ne peut pas éclore */
     if (dt_seconds > 0.25) dt_seconds = 0.25;
 
     int scale = (d->time_scale == 5) ? 5 : 1;

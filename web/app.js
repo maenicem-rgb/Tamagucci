@@ -34,7 +34,24 @@
     }
   }
 
+  const dialog = $("name-dialog");
+  const nameInput = $("name-input");
+  dialog.addEventListener("cancel", (e) => e.preventDefault());   // Échap ne ferme pas : le nom est obligatoire
+
+  $("name-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name) return;
+    fetch("/api/action", { method: "POST", body: "action=name:" + encodeURIComponent(name) })
+      .then((r) => r.json()).then(applyState).catch(() => {});
+  });
+
   function applyState(s) {
+    if (!s.named && !dialog.open) { dialog.showModal(); nameInput.focus(); }
+    if (s.named && dialog.open) dialog.close();
+    $("hud-name").textContent = s.name;
+    document.title = "Tamagucci — Sanctuaire 3D de " + s.name;
+    $("btn-pet").querySelector(".act-lbl").textContent = "Caresser " + s.name;
     scene.dataset.phase = s.phase;
     scene.dataset.weather = s.weather;
     $("hud-stage").textContent = s.stage === "adult" ? s.variant_name : s.stage_name;

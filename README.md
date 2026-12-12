@@ -34,7 +34,8 @@ make
 
 Ouvrez ensuite **http://127.0.0.1:8080** et laissez le terminal ouvert pendant la partie.
 
-- Chaque lancement commence une **nouvelle partie** : l'œuf de SQL n'a pas encore éclos.
+- Chaque lancement commence une **nouvelle partie** : l'œuf n'a pas encore éclos.
+- Une fenêtre demande d'abord le **nom de votre Tamagucci**. Tant qu'il n'a pas de nom, le jeu reste en pause et l'œuf ne peut pas éclore.
 - **Ctrl + C** dans le terminal quitte le jeu et sauvegarde la partie dans `save/tamagucci.sav`.
 - Pour la reprendre au prochain lancement : `./tamagucci --continue` (ou `./tamagucci.exe --continue`).
 
@@ -365,7 +366,7 @@ Lancez toujours `tamagucci.exe` depuis le dossier du projet : il lit `web/` et `
 | `./tamagucci` | Lance le serveur sur le port par défaut (`8080`) avec une nouvelle partie : l'œuf n'a pas encore éclos |
 | `./tamagucci --continue` | Reprend la partie sauvegardée dans `save/tamagucci.sav` (nouvelle partie si le fichier n'existe pas) |
 | `./tamagucci --port 8089` | Choisit un port HTTP personnalisé (`1024..65535`) |
-| `./tamagucci --name Ignis` | Choisit le nom du dragonnet de la nouvelle partie (défaut : `SQL`) |
+| `./tamagucci --name Ignis` | Nom proposé par défaut ; la fenêtre de nom s'affiche quand même au premier écran |
 | `./tamagucci --reset` | Ancienne option, toujours acceptée : même effet que le lancement par défaut |
 | `./tamagucci --help` | Affiche l'aide rapide des options en console |
 | `Ctrl + C` | Intercepte `SIGINT`/`SIGTERM`, sauvegarde proprement `save/tamagucci.sav` et ferme le serveur |

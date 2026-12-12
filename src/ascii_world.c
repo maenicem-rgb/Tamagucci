@@ -117,7 +117,7 @@ char *ascii_world_build_page(Renderer3D *r, const DragonState *d, double time_se
         "    <section id=\"scene\" class=\"scene\" data-phase=\"%s\" data-weather=\"%s\">\n"
         "      <div class=\"ascii-viewport\">\n"
         "        <div class=\"ascii-frame\">\n"
-        "          <pre id=\"ascii-screen\" class=\"ascii-screen\" aria-label=\"Sanctuaire 3D ASCII de SQL\">",
+        "          <pre id=\"ascii-screen\" class=\"ascii-screen\" aria-label=\"Sanctuaire 3D ASCII\">",
         tamagucci_phase_code(phase),
         tamagucci_weather_code(d->weather)
     );
@@ -228,7 +228,7 @@ char *ascii_world_build_page(Renderer3D *r, const DragonState *d, double time_se
         "        <button type=\"button\" class=\"act-btn%s\" id=\"btn-play\" data-action=\"play\"%s><span class=\"act-lbl\">Jouer</span><span class=\"act-meta\">%s</span></button>\n"
         "        <button type=\"button\" class=\"act-btn%s\" id=\"btn-sleep\" data-action=\"sleep\"%s><span class=\"act-lbl\">%s</span><span class=\"act-meta\"></span></button>\n"
         "        <button type=\"button\" class=\"act-btn%s\" id=\"btn-heal\" data-action=\"heal\"%s><span class=\"act-lbl\">Soigner</span><span class=\"act-meta\">%s</span></button>\n"
-        "        <button type=\"button\" class=\"act-btn act-wide%s\" id=\"btn-pet\" data-action=\"pet\"%s><span class=\"act-lbl\">Caresser SQL</span><span class=\"act-meta\"></span></button>\n"
+        "        <button type=\"button\" class=\"act-btn act-wide%s\" id=\"btn-pet\" data-action=\"pet\"%s><span class=\"act-lbl\">Caresser</span><span class=\"act-meta\"></span></button>\n"
         "      </div>\n"
         "    </section>\n",
         (!d->alive || feed_full) ? " is-full" : "", (!d->alive || feed_full) ? " disabled" : "", feed_full ? "Repu" : "",
@@ -291,6 +291,15 @@ char *ascii_world_build_page(Renderer3D *r, const DragonState *d, double time_se
         "    </section>\n"
         "  </aside>\n"
         "</div>\n"
+        "<dialog id=\"name-dialog\" class=\"name-dialog\" aria-labelledby=\"name-title\">\n"
+        "  <form id=\"name-form\" method=\"dialog\">\n"
+        "    <h2 id=\"name-title\">Un œuf vient d'arriver</h2>\n"
+        "    <p>Il n'éclora pas avant d'avoir un nom.</p>\n"
+        "    <label for=\"name-input\">Nom de ton Tamagucci</label>\n"
+        "    <input id=\"name-input\" name=\"name\" maxlength=\"16\" autocomplete=\"off\" required placeholder=\"SQL\">\n"
+        "    <button type=\"submit\" class=\"name-ok\">Valider le nom</button>\n"
+        "  </form>\n"
+        "</dialog>\n"
         "<script src=\"/app.js\" defer></script>\n"
         "</body>\n"
         "</html>\n"
