@@ -11,3 +11,4 @@ save/*.tmp
 .DS_Store
 __MACOSX/
 Thumbs.db
+.agent/
