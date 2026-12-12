@@ -9,6 +9,35 @@
 
 ![Aperçu du Sanctuaire 3D de SQL en mode Jour](docs/preview-day-jump.png)
 
+## Démarrage rapide
+
+Tapez les commandes **une ligne à la fois** (collées d'un bloc, la première ligne peut être avalée par le terminal).
+
+**macOS** (une seule fois : `xcode-select --install`) **ou Linux** (une seule fois : `sudo apt install build-essential git`) :
+
+```bash
+git clone https://github.com/maenicem-rgb/Tamagucci.git
+cd Tamagucci
+make
+./tamagucci
+```
+
+**Windows**, dans le terminal **« MSYS2 UCRT64 »** (installation de MSYS2 : section 6) :
+
+```bash
+pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc
+git clone https://github.com/maenicem-rgb/Tamagucci.git
+cd Tamagucci
+make
+./tamagucci.exe
+```
+
+Ouvrez ensuite **http://127.0.0.1:8080** et laissez le terminal ouvert pendant la partie.
+
+- Chaque lancement commence une **nouvelle partie** : l'œuf de SQL n'a pas encore éclos.
+- **Ctrl + C** dans le terminal quitte le jeu et sauvegarde la partie dans `save/tamagucci.sav`.
+- Pour la reprendre au prochain lancement : `./tamagucci --continue` (ou `./tamagucci.exe --continue`).
+
 ---
 
 ## Sommaire
@@ -98,7 +127,7 @@ flowchart LR
 ├── Tamagucci_Presentation.pdf   # Fiche de présentation illustrée (3 pages A4)
 ├── src/
 │   ├── platform.h               # Portabilité POSIX / Windows (sockets, horloge, fichiers)
-│   ├── main.c                   # Point d'entrée, parsing CLI (--port, --name, --reset, --help)
+│   ├── main.c                   # Point d'entrée, parsing CLI (--port, --name, --continue, --help)
 │   ├── tamagucci.h / .c         # Moteur métier : jauges, IA 3D, évolutions, sommeil, cooldowns, météo
 │   ├── renderer3d.h / .c        # Moteur 3D micro-ASCII 216×76 (Z-buffer, ombres, herbe, dragon, reflets)
 │   ├── ascii_world.h / .c       # Constructeur HTML dynamique embarquant la 1re frame 3D au chargement
@@ -259,7 +288,7 @@ last_saved=1795172400
 
 ### Sur macOS & Linux (natif)
 
-Aucun paquet externe n'est requis (uniquement `cc` / `clang` ou `gcc`, et `make`) :
+Aucun paquet externe n'est requis (uniquement `cc` / `clang` ou `gcc`, et `make`). Sur macOS, installez-les une fois avec `xcode-select --install` :
 
 ```bash
 make clean && make
@@ -281,7 +310,7 @@ Le jeu compile en `.exe` Windows natif grâce à `src/platform.h` (Winsock à la
    ```
 3. Compilez et lancez :
    ```bash
-   cd "/c/Users/<VotreNom>/Documents/TAMAGUCCI ARGON"
+   cd "/c/Users/<VotreNom>/Tamagucci"
    make clean && make
    ./tamagucci.exe --port 8080
    ```
@@ -290,7 +319,7 @@ Le jeu compile en `.exe` Windows natif grâce à `src/platform.h` (Winsock à la
 Sans `make`, depuis **cmd** ou **PowerShell**, avec un `gcc` MinGW-w64 dans le `PATH` (MSYS2 UCRT64 via `C:\msys64\ucrt64\bin`, w64devkit ou WinLibs) :
 
 ```bat
-cd "C:\Users\<VotreNom>\Documents\TAMAGUCCI ARGON"
+cd "C:\Users\<VotreNom>\Tamagucci"
 :: compile tamagucci.exe
 build.bat
 :: ou : compile, lance le serveur et ouvre le navigateur
@@ -319,7 +348,7 @@ Lancez toujours `tamagucci.exe` depuis le dossier du projet : il lit `web/` et `
    ```
 3. Compilez et lancez :
    ```bash
-   cd "/mnt/c/Users/<VotreNom>/Documents/TAMAGUCCI ARGON"
+   cd "/mnt/c/Users/<VotreNom>/Tamagucci"
    make clean && make
    ./tamagucci --port 8080
    ```
@@ -333,10 +362,11 @@ Lancez toujours `tamagucci.exe` depuis le dossier du projet : il lit `web/` et `
 
 | Commande | Description |
 | :--- | :--- |
-| `./tamagucci` | Lance le serveur sur le port par défaut (`8080`) et charge `save/tamagucci.sav` (ou crée SQL si absent) |
+| `./tamagucci` | Lance le serveur sur le port par défaut (`8080`) avec une nouvelle partie : l'œuf n'a pas encore éclos |
+| `./tamagucci --continue` | Reprend la partie sauvegardée dans `save/tamagucci.sav` (nouvelle partie si le fichier n'existe pas) |
 | `./tamagucci --port 8089` | Choisit un port HTTP personnalisé (`1024..65535`) |
-| `./tamagucci --name Ignis` | Choisit le nom du dragonnet lors de la création d'une nouvelle sauvegarde (défaut : `SQL`) |
-| `./tamagucci --reset` | Réinitialise la sauvegarde existante et démarre immédiatement avec un nouvel œuf |
+| `./tamagucci --name Ignis` | Choisit le nom du dragonnet de la nouvelle partie (défaut : `SQL`) |
+| `./tamagucci --reset` | Ancienne option, toujours acceptée : même effet que le lancement par défaut |
 | `./tamagucci --help` | Affiche l'aide rapide des options en console |
 | `Ctrl + C` | Intercepte `SIGINT`/`SIGTERM`, sauvegarde proprement `save/tamagucci.sav` et ferme le serveur |
 
