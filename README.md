@@ -65,7 +65,7 @@ Ouvrez ensuite **http://127.0.0.1:8080** et laissez le terminal ouvert pendant l
 
 | Exigence du cahier des charges | Implémentation dans Tamagucci | Fichiers concernés | Statut |
 | :--- | :--- | :--- | :---: |
-| **Programme en C pur** (sans bibliothèque tierce) | Moteur 100 % C11 standard + sockets POSIX compilé avec `-Wall -Wextra -Werror -O2 -lm` | `Makefile`, `src/*.c`, `src/*.h` | ✅ |
+| **Programme en C pur** (sans bibliothèque tierce) | Moteur 100 % C11 standard + sockets POSIX (Winsock sous Windows) compilé avec `-Wall -Wextra -Werror -O2 -lm` | `Makefile`, `src/*.c`, `src/*.h` | ✅ |
 | **Cycle de vie continu (4 jauges)** | *Faim*, *Énergie*, *Bonheur* et *Santé* (`0..100 %`) évoluant en temps réel selon l'heure, le sommeil, la météo et les soins ; gestion de la maladie et du départ à `0 %` de santé | `src/tamagucci.c` | ✅ |
 | **Évolution au fil du temps** | 4 stades de croissance (*Œuf écaillé → Bébé Dragonnet → Jeune Dragonnet → Dragon Adulte*) avec **3 lignées adultes** selon la qualité moyenne des soins | `src/tamagucci.c`, `src/renderer3d.c` | ✅ |
 | **Sauvegarde structurée + historique** | Fichier clé-valeur `save/tamagucci.sav` (`[TAMAGUCCI_STATE_V1]` + `[HISTORY]` horodaté sur 48 entrées), écrit de manière atomique via fichier `.tmp` puis `rename()` | `src/save.c` | ✅ |
@@ -382,5 +382,5 @@ Lancez toujours `tamagucci.exe` depuis le dossier du projet : il lit `web/` et `
 
 - **Projet** : *Tamagucci — Moteur de Tamagotchi / Compagnon Virtuel en C*
 - **Compagnon** : **SQL** (Dragonnet évolutif du Sanctuaire)
-- **Groupe de travail** : ROBERT Erwan , MAILLOT Maenice, ALI Yanisse, VIRAPIN Dhiessene
-- **Technologies** : C11 standard, sockets POSIX, HTML5, CSS3, Server-Sent Events (SSE)
+- **Groupe de travail** : ROBERT Erwan, MAILLOT Maenice, ALI Yanisse, VIRAPIN Dhiessene
+- **Technologies** : C11 standard, sockets POSIX (Winsock sous Windows), HTML5, CSS3, Server-Sent Events (SSE)
