@@ -71,7 +71,7 @@ Ouvrez ensuite **http://127.0.0.1:8080** et laissez le terminal ouvert pendant l
 | **Évolution au fil du temps** | 4 stades de croissance (*Œuf écaillé → Bébé Dragonnet → Jeune Dragonnet → Dragon Adulte*) avec **3 lignées adultes** selon la qualité moyenne des soins | `src/tamagucci.c`, `src/renderer3d.c` | ✅ |
 | **Sauvegarde structurée + historique** | Fichier clé-valeur `save/tamagucci.sav` (`[TAMAGUCCI_STATE_V1]` + `[HISTORY]` horodaté sur 48 entrées), écrit de manière atomique via fichier `.tmp` puis `rename()` | `src/save.c` | ✅ |
 | **Interface Web dédiée (HTML/CSS)** | Interface Atelier responsive servie directement par le binaire C, jauges animées en transitions CSS fluides (`cubic-bezier`), thème dynamique Jour/Nuit et mise à l'échelle par *container queries* CSS | `src/ascii_world.c`, `web/style.css` | ✅ |
-| **Sans JS complexe** | Aucun moteur ni logique métier côté navigateur : un simple pont minimal (~95 lignes) écoute `EventSource("/api/stream")` et envoie les clics via `fetch("/api/action")` | `web/app.js` | ✅ |
+| **Sans JS complexe** | Aucun moteur ni logique métier côté navigateur : un simple pont minimal (~120 lignes) écoute `EventSource("/api/stream")` et envoie les clics via `fetch("/api/action")` | `web/app.js` | ✅ |
 | **Affichage compagnon, jauges & humeur** | Rendu temps réel du dragonnet SQL, de ses 4 jauges colorées (avec pulsation CSS d'alerte sous `25 %`), de sa pastille d'humeur (11 états) et de sa pensée courante | `src/ascii_world.c`, `src/server.c` | ✅ |
 | **Dimension collaborative** | Le serveur HTTP `poll()` accepte jusqu'à **8 clients SSE simultanés** : plusieurs onglets ou membres connectés voient SQL bouger et réagir aux soins en temps réel partagé | `src/server.c` | ✅ |
 
@@ -136,7 +136,7 @@ flowchart LR
 │   └── save.h / .c              # Lecture/écriture atomique (.tmp -> rename) de l'état et du journal
 ├── web/
 │   ├── style.css                # Design Atelier, thèmes Jour/Nuit, transitions de jauges & container queries
-│   └── app.js                   # Pont minimal (~95 lignes) reliant le flux SSE et les boutons au serveur C
+│   └── app.js                   # Pont minimal (~120 lignes) reliant le flux SSE et les boutons au serveur C
 ├── docs/                        # Captures d'écran utilisées dans la documentation
 └── save/
     └── tamagucci.sav            # Sauvegarde générée et mise à jour automatiquement à l'exécution
@@ -164,7 +164,7 @@ Chaque tick du moteur (`tamagucci_tick`) met à jour les 4 jauges bornées entre
 
 - **Maladie** : lorsque SQL est négligé et que sa *Santé* passe sous `45 %`, il peut tomber **Malade** (ses écailles prennent une teinte pâle violacée et sa santé décline jusqu'à ce qu'on utilise *Soigner*).
 - **11 états d'humeur dynamiques** : *En incubation, Rayonnant, Paisible, Curieux, En activité, Affamé, Fatigué, Mélancolique, Malade, Endormi, Envolé*.
-- **Fin de vie & Renouveau** : si la *Santé* tombe à `0 %`, SQL se dissout en une nuée de braises lumineuses (*Envolé*). Le bouton **Nouvel œuf** permet alors d'accueillir une nouvelle génération.
+- **Fin de vie & Renouveau** : si la *Santé* tombe à `0 %`, SQL se dissout en une nuée de braises lumineuses (*Envolé*). Le bouton **Nouvel œuf** permet alors d'accueillir une nouvelle génération (la fenêtre de nom s'affiche de nouveau).
 
 ### 4.3 Éclosion automatique & Arbre des évolutions
 
@@ -189,7 +189,7 @@ Pour éviter le spam abusif tout en gardant un gameplay fluide, le moteur C appl
 | **Jouer** | `+22` Bonheur, `-11` Énergie, `-6` Faim, saut acrobatique 3D pendant `4 s` + gerbe de braises | `+14 ★` | **`15 s`** | Bloqué avec badge **« Épuisé »** si `Énergie < 12 %` |
 | **Dormir / Réveiller** | Endort ou réveille immédiatement SQL à l'endroit exact où il se trouve | — | **Aucun** | Désactivé uniquement tant que SQL est encore un œuf |
 | **Soigner** | Guérit la maladie, `+30` Santé, `+6` Énergie | `+6 ★` | **`25 s`** | Actif uniquement si **malade** ou `Santé < 85 %` (sinon badge **« Sain »**) |
-| **Caresser SQL** | `+14` Bonheur, `+3` Santé (ronronne sans se réveiller s'il dort déjà) | `+10 ★` | **`10 s`** | Toujours disponible tant que SQL est en vie |
+| **Caresser** (suivi du nom) | `+14` Bonheur, `+3` Santé (ronronne sans se réveiller s'il dort déjà) | `+10 ★` | **`10 s`** | Toujours disponible tant que SQL est en vie |
 
 ### 4.5 Sommeil adaptatif sur place
 
@@ -242,7 +242,7 @@ Le binaire intègre son propre serveur HTTP/1.1 non-bloquant construit autour d'
 | `GET /style.css`, `GET /app.js` | `text/css`, `application/javascript` | Sert la feuille de style et le pont minimal d'écoute SSE |
 | `GET /api/stream` | `text/event-stream` | Flux **Server-Sent Events** temps réel : événements `f` (frame 3D toutes les `55 ms`, ~18 FPS) et `s` (état JSON complet toutes les `250 ms`) |
 | `GET /api/state` | `application/json` | Retourne l'état courant de SQL, ses jauges, cooldowns et historique |
-| `POST /api/action` | `application/json` | Exécute une action (`action=feed`, `play`, `sleep`, `heal`, `pet`, `equip_0..5`, `phase_day`, `speed_5`, `skip2h`, `weather`, `save`, `reset`) et diffuse aussitôt le nouvel état à tous les clients connectés |
+| `POST /api/action` | `application/json` | Exécute une action (`action=name:<nom>`, `feed`, `play`, `sleep`, `heal`, `pet`, `equip_0..5`, `phase_day`, `speed_5`, `advance`, `weather`, `save`, `reset`). Tant que l'œuf n'a pas de nom, seule `name:<nom>` est acceptée et diffuse aussitôt le nouvel état à tous les clients connectés |
 
 ### 5.3 Format de la sauvegarde structurée atomique (`save/tamagucci.sav`)
 
@@ -251,6 +251,7 @@ Pour garantir qu'aucune coupure (fermeture brutale, `Ctrl+C`) ne corrompe la sau
 ```ini
 [TAMAGUCCI_STATE_V1]
 name=SQL
+named=1
 stage=3
 variant=1
 alive=1
@@ -375,6 +376,7 @@ Lancez toujours `tamagucci.exe` depuis le dossier du projet : il lit `web/` et `
 
 - **`bind: Address already in use`** : une instance de `./tamagucci` tourne déjà sur ce port. Lancez sur un autre port (`./tamagucci --port 8089`) ou arrêtez l'instance précédente (`pkill -x tamagucci`, ou `taskkill /IM tamagucci.exe` sous Windows).
 - **Erreur de format d'exécutable après copie Mac ↔ Windows/Linux** : exécutez toujours `make clean && make` (ou `build.bat` sous Windows) pour supprimer les fichiers objets `.o` compilés sur l'autre système d'exploitation.
+- **L'œuf n'éclot pas et l'horloge ne bouge pas** : le jeu attend le nom du Tamagucci. Validez la fenêtre de nom ; si elle n'apparaît pas, rechargez la page (F5).
 - **Un bouton de soin est grisé sans compte à rebours** : vérifiez l'étiquette à droite du bouton — **« Repu »** signifie que la *Faim* est déjà à `100 %`, **« Sain »** que SQL n'est pas malade et a au moins `85 %` de *Santé*, et **« Épuisé »** qu'il a moins de `12 %` d'*Énergie* (faites-le dormir d'abord).
 
 ---
